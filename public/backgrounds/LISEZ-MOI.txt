@@ -1,0 +1,21 @@
+FONDS PEINTS (parallaxe) — dépose tes images ici. Aucune n'est obligatoire :
+si une image manque, le décor 3D de secours est utilisé.
+Formats acceptés : .png  .jpg  .jpeg  .webp   (noms en minuscules, sans espace)
+
+MENU
+  menu_bg      fond lointain (ciel, montagnes)            JPG ou PNG, ~2560x1440
+  menu_mid     plan moyen, derrière le héros              PNG TRANSPARENT
+  menu_fg      avant-plan, devant le héros (piliers,
+               herbes, rochers sur les bords)             PNG TRANSPARENT
+
+NIVEAUX (n = 01 à 13)
+  level01_bg   fond lointain          — doit se RÉPÉTER horizontalement (bords gauche/droite raccord)
+  level01_mid  plan moyen             — PNG transparent, se répète aussi
+  level01_fg   avant-plan             — PNG transparent, se répète aussi
+  Niveau 8, 2e partie (porte secrète) : level08_s2_bg, level08_s2_mid, level08_s2_fg
+  Mode extra : extra_bg, extra_mid, extra_fg
+
+CONSEILS
+  - Hauteur ~1440 px ; laisse la zone du sol (bas de l'image) dégagée pour le héros.
+  - Mets les éléments importants de l'avant-plan sur les bords, pas au centre.
+  - Les effets (brume, feuilles, rayons de lumière) sont ajoutés par le jeu : ne les peins pas.

@@ -1,0 +1,3 @@
+Ces 3 images sont des EXEMPLES très simples, juste pour tester que le système fonctionne.
+Pour les essayer : copie-les dans public/backgrounds/ puis relance le jeu (Ctrl+Maj+R).
+Pour revenir au décor 3D : retire-les. Remplace-les ensuite par tes vraies illustrations.

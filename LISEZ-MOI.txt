@@ -1,0 +1,16 @@
+MISE À JOUR : personnages jouables + menu façon Call of Duty + corrections
+
+ATTENTION : ne fusionne PAS les dossiers dans le Finder (risque de tout perdre).
+Fais exactement ceci :
+
+1. Arrête le serveur (Ctrl+C dans le terminal).
+2. Dans ton projet, RENOMME le dossier "src" en "src_ancien" (ne le supprime pas).
+3. Déplace le dossier "src" de ce zip dans ton projet, au même niveau que package.json.
+4. Déplace le dossier "characters" de ce zip DANS ton dossier "public"
+   (tu obtiens public/characters/yuma.webp, ping.webp, cassie.webp).
+5. Remplace ton fichier package.json par celui de ce zip (il ajoute l'outil de vérification ESLint).
+6. Dans le terminal : npm install   puis   npm run dev
+
+Pour vérifier ton code à tout moment :  npm run lint
+
+Tes fichiers (musiques, images, modèles, backgrounds...) ne sont pas touchés.

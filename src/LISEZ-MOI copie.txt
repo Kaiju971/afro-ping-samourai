@@ -1,0 +1,53 @@
+MISE À JOUR V5 : touches corrigées, genjutsu comme les ninjutsu (+ Sommeil), bibliothèque d'animations partagée (FBX)
+====================================================================================================================
+
+1) INSTALLATION (ne remplace PAS tout le dossier src)
+   - Arrête le serveur (Ctrl+C).
+   - Dossier "game" de ce zip : sélectionne tous les fichiers (Cmd+A), glisse-les dans  src/game  (remplacer).
+   - Dossier "ui" de ce zip    : pareil, dans  src/ui
+   - Fichier  models/animations.json  : copie-le dans  public/models/   (voir le point 3 ; modifie-le selon tes fichiers)
+   - Relance :  npm run dev
+   Si tu as modifié toi-même l'un de ces fichiers depuis la V4, ne le remplace pas : envoie-le moi.
+
+2) TOUCHES ET TECHNIQUES
+   - La touche 4 ouvrait un réglage du navigateur : sur un clavier AZERTY elle donne ' (apostrophe), et Firefox ouvre alors la
+     "recherche rapide de liens". Le jeu bloque maintenant ces touches (1 à 5, ', /, Tab) pendant la partie.
+     (Cmd+chiffre pour changer d'onglet du navigateur reste possible.)
+   - TAB : technique SUIVANTE, MAJ+TAB : précédente. La liste traverse les onglets :
+       katana -> chaque élément (ninjutsu) -> chaque genjutsu -> taïjutsu (poings, nunchaku) -> chaque combinaison (spécial) -> katana...
+     Avant, Tab ne changeait que la technique DANS l'onglet : dans l'onglet katana il ne se passait rien.
+   - Les touches 1 à 5 sautent directement à un onglet.
+   - GENJUTSU : fonctionnent comme les ninjutsu (onglet 3, Tab, touche "spécial"). Il y en a maintenant 2 :
+       Voix du corbeau (200 kobans) et Sommeil profond (150 kobans, nouveau) : les ennemis dorment jusqu'au premier coup. Pas sur les boss.
+     Pour en ajouter d'autres : une ligne dans GENJUTSU_LIST (game/jutsu.ts) et une dans SKILLS (game/techniques.ts).
+
+3) ANIMATIONS : BIBLIOTHÈQUE PARTAGÉE (la réponse à ta question)
+   Tes personnages (Yuma, Cassie, pingouin, ennemis, boss) ont tous le squelette Mixamo : os "mixamorigHips", etc. J'ai vérifié sur
+   tes 2 fichiers. Donc UNE animation sert à TOUS : inutile de refaire cassie_idle, yuma_idle, ping_idle...
+   Comment faire :
+     a) Mets tes fichiers d'animation tels quels (.fbx ou .glb, sans conversion) dans  public/models/ .
+     b) Ouvre  public/models/animations.json  : il dit quel fichier sert à quoi. Exemple (déjà rempli avec TES noms de fichiers) :
+          "idle": "idle.fbx",  "run": "run.fbx",  "jump": "jump.fbx",  "attack": "attack.fbx",  "kick": "Kicking.fbx" ...
+        Change les noms à droite si besoin (espaces et majuscules acceptés). Un fichier absent est simplement ignoré.
+     c) Noms d'animations reconnus :
+          idle (attente)  run (course)  jump (saut)  fall (chute)  land (réception)  attack  attack2  attack3 (les 3 coups du combo)
+          kick (coup de pied, taïjutsu)  hurt (touché)  dash (esquive)  parry (parade)  death (mort)  crouch (accroupi)  cast (lancer de jutsu)
+        Ce qui manque est remplacé par la plus proche (attack2 / attack3 / kick / cast -> attack ; land -> idle).
+   Ordre de priorité, pour chaque personnage :
+     1. un fichier à lui :  cassie_idle.glb ou cassie_idle.fbx  (pour un mouvement qui n'existe que pour elle)
+     2. une animation déjà dans son fichier cassie.glb
+     3. la bibliothèque (animations.json)
+   Et si l'animation "idle" d'un personnage est en T-pose, celle de la bibliothèque la remplace automatiquement.
+
+   UN SEUL FICHIER .glb PAR PERSONNAGE avec toutes les animations dedans ? C'est possible, mais je ne le conseille pas :
+   chaque animation serait recopiée dans chaque personnage (fichiers énormes) et il faut Blender pour les assembler.
+
+   TRÈS IMPORTANT sur Mixamo : télécharge les animations en "WITHOUT SKIN" (sans maillage). Ton attack.fbx fait 21 Mo parce qu'il
+   contient un personnage entier ; stand to cover (2).fbx, sans maillage, fait 0,4 Mo. Il fonctionne dans les deux cas, mais avec
+   9 animations de 21 Mo le chargement serait très long.
+   Le jeu retire lui-même le déplacement et la hauteur du bassin des animations, et recale les pieds sur le sol : les unités (cm/m)
+   et les axes de tes modèles ne posent plus de problème.
+
+4) ÉPÉES
+   J'ai bien reçu sword_bokken.glb et sword_kagutsuchi.glb (8 Mo chacun : à compresser avant publication). On pourra les mettre dans
+   la main du personnage (os "RightHand") : dis-moi quand tu veux.

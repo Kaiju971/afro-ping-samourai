@@ -1,0 +1,33 @@
+CORRECTIF V3b : personnages rigués qui flottent / s'enfoncent / T-pose, bouton JOUER qui masque le héros
+=======================================================================================================
+
+A) 2 FICHIERS À REMPLACER
+   - rigged.ts      -> dans  src/game/
+   - menuMotion.css -> dans  src/ui/
+
+B) 2 PETITES MODIFICATIONS À LA MAIN (je ne remplace pas ces fichiers : ils contiennent tes textes)
+   1. src/game/characters.ts : les hauteurs dans le MENU (menuHeight) :
+        Yuma (humain)   menuHeight: 2.0      (avant 2.35)
+        Yuma (pingouin) menuHeight: 1.4      (avant 1.6)
+        Cassie          menuHeight: 1.95     (avant 2.25)
+      (le menu agrandit les héros de 35 % : Cassie touchait la barre du haut)
+   2. src/game/MenuStage.ts : cherche la ligne  main: { x: 1, s: 1.35, ...
+      et change  x: 1  en  x: 0.6   (le héros se décale à gauche du bouton JOUER)
+
+C) CE QUI EST CORRIGÉ
+   - Yuma flottait pendant la marche puis s'enfonçait dans le sol (jambes coupées) : les pieds sont maintenant
+     recalés sur le sol en continu à partir des os des pieds, quelles que soient les animations.
+   - T-pose à l'arrivée : les exports Mixamo commencent souvent par UNE image en T-pose ; le jeu la détecte et la retire
+     (elle servait de "pose debout" et faisait clignoter la marche).
+   - Pingouin qui disparaissait après son arrivée dans le menu (enfoncé dans le sol) : même cause.
+   - Yuma invisible dans les niveaux : même cause (il était sous le sol).
+   - Bouton JOUER qui cachait les pieds du héros : bouton plus petit, héros décalé.
+
+D) SI UN PERSONNAGE N'EST TOUJOURS PAS BON
+   Ouvre la console du navigateur (Cmd+Option+J) et recharge : le jeu écrit une ligne par modèle, par exemple
+        [rig] yuma.glb { hauteur: 2.3, animations: [...], osDePieds: 6, poseDebout: 1.72 }
+   Envoie-moi ces lignes (surtout "animations" et "osDePieds") : elles me disent exactement ce que contient ton fichier.
+
+E) POSE D'ATTENTE
+   Sans animation d'attente, le héros s'arrête sur une pose de la marche. Pour une vraie posture d'attente :
+   public/models/yuma_idle.glb (Mixamo, glb, "Without Skin"), idem cassie_idle.glb.

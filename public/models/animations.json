@@ -1,0 +1,11 @@
+{
+  "idle": "idle.fbx",
+  "run": "run.fbx",
+  "jump": "jump.fbx",
+  "fall": "falling idle.fbx",
+  "attack": "attack.fbx",
+  "kick": "Kicking.fbx",
+  "crouch": "Crouched Walking.fbx",
+  "dash": "falling to roll.fbx",
+  "land": "hard landing.fbx"
+}

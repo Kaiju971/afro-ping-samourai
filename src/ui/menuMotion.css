@@ -1,0 +1,29 @@
+/* Entrée animée du menu (façon Call of Duty) : les éléments arrivent un par un quand le personnage a fini sa marche. */
+body.menu-ready .topbar { animation: mmDrop .75s cubic-bezier(.2, .9, .3, 1) both; }
+body.menu-ready .home-ui .side-bar { animation: mmRight .8s .15s cubic-bezier(.2, .9, .3, 1) both; }
+body.menu-ready .side-btn { animation: mmPop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+body.menu-ready .side-btn:nth-child(1) { animation-delay: .35s; }
+body.menu-ready .side-btn:nth-child(2) { animation-delay: .45s; }
+body.menu-ready .side-btn:nth-child(3) { animation-delay: .55s; }
+body.menu-ready .side-btn:nth-child(4) { animation-delay: .65s; }
+body.menu-ready .side-btn:nth-child(5) { animation-delay: .75s; }
+body.menu-ready .char-tab { animation: mmPop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+body.menu-ready .char-tab:nth-child(1) { animation-delay: .25s; }
+body.menu-ready .char-tab:nth-child(2) { animation-delay: .35s; }
+body.menu-ready .char-tab:nth-child(3) { animation-delay: .45s; }
+body.menu-ready .play-btn { animation: mmPlay .7s .6s cubic-bezier(.2, .9, .3, 1) both, mmPulse 2.6s 1.5s ease-in-out infinite; }
+body.menu-ready .wallet { animation: mmDrop .7s .3s cubic-bezier(.2, .9, .3, 1) both; }
+
+@keyframes mmDrop { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; transform: none; } }
+@keyframes mmRight { from { opacity: 0; transform: translateX(-90px); } to { opacity: 1; transform: none; } }
+@keyframes mmPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes mmPlay { from { opacity: 0; transform: skewX(-8deg) translateX(120px); } to { opacity: 1; transform: skewX(-8deg); } }
+@keyframes mmPulse { 0%, 100% { box-shadow: 0 8px 30px rgba(229, 32, 28, .55); } 50% { box-shadow: 0 8px 44px rgba(255, 110, 40, .9); } }
+
+/* dans un sous-menu (Parchemin, Forge…) l'accueil doit vraiment disparaître : les animations ci-dessus
+   gardent leur dernière image et empêcheraient sinon le masquage */
+body.menu-ready .home-ui.dim .topbar, body.menu-ready .home-ui.dim .char-card, body.menu-ready .home-ui.dim .play-btn,
+body.menu-ready .home-ui.dim .wallet, body.menu-ready .home-ui.dim .char-tab { animation: none !important; opacity: 0 !important; }
+
+/* bouton JOUER un peu plus petit et plus bas à droite : il ne cache plus les pieds du personnage */
+body .play-btn { right: calc(var(--px) * 55); bottom: calc(var(--px) * 55); padding: calc(var(--px) * 10) calc(var(--px) * 50); font-size: calc(var(--px) * 52); }

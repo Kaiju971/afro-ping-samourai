@@ -184,6 +184,8 @@ import {
 import type { Save } from "../game/save";
 import { ArrowBtn, Dots, Frame, Pedestal, U } from "./common";
 
+
+
 // Les images de sabres sont horizontales : on les redresse, la poignée en bas.
 const HILT: Record<string, "left" | "right"> = {
   bokken: "left",

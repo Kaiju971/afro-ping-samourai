@@ -1,0 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&display=swap");
+
+.cutin { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; animation: cutinLife 3.6s linear both;
+  font-family: "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Noto Serif JP", serif; }
+@keyframes cutinLife { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+
+/* voile : sombre sur les bords, presque transparent au centre pour voir le combat */
+.cutin-veil { position: absolute; inset: 0; animation: veil 3.5s ease both;
+  background: radial-gradient(ellipse at 50% 58%, rgba(10, 0, 20, .22) 0%, rgba(6, 0, 14, .58) 55%, rgba(0, 0, 0, .88) 100%); }
+@keyframes veil { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+.cutin-lines { position: absolute; inset: -30%; animation: lines 1.9s ease-out both;
+  background: repeating-conic-gradient(from 0deg at 50% 55%, transparent 0 4.5deg, rgba(255, 255, 255, .09) 4.5deg 5.5deg); }
+@keyframes lines { 0% { opacity: 0; transform: scale(.6) rotate(0deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4) rotate(14deg); } }
+
+.cutin-bar { position: absolute; left: 0; right: 0; height: 12vh; background: #000; border: 0 solid var(--c1); }
+.cutin-bar.top { top: 0; border-bottom-width: 3px; animation: barTop 3.4s cubic-bezier(.2, .9, .3, 1) both; }
+.cutin-bar.bottom { bottom: 0; border-top-width: 3px; animation: barBottom 3.4s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes barTop { 0% { transform: translateY(-100%); } 8%, 76% { transform: none; } 100% { transform: translateY(-100%); } }
+@keyframes barBottom { 0% { transform: translateY(100%); } 8%, 76% { transform: none; } 100% { transform: translateY(100%); } }
+
+.cutin-kanji { position: absolute; left: 0; right: 0; top: 26%; display: flex; justify-content: center; gap: .04em; font-size: min(24vh, 17vw); line-height: 1;
+  animation: kanjiLife 3.5s ease both; }
+.cutin-kanji span { display: inline-block; color: #fff; -webkit-text-stroke: 2px #000; paint-order: stroke fill;
+  text-shadow: 0 0 .12em var(--c1), 0 0 .45em var(--c1), .05em .05em 0 #000; animation: slam .42s cubic-bezier(.2, 1.7, .4, 1) both; }
+@keyframes slam { 0% { opacity: 0; transform: scale(3.4) rotate(-6deg); filter: blur(14px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes kanjiLife { 0%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.12); } }
+
+.cutin-romaji { position: absolute; left: 0; right: 0; top: 64%; text-align: center; color: var(--c1); font-size: min(5.6vh, 4vw); font-weight: 800; letter-spacing: .32em;
+  text-shadow: 0 0 .5em var(--c1), 0 3px 0 #000; animation: textIn .5s .55s cubic-bezier(.2, .9, .3, 1) both, textOut 3.5s linear both; }
+.cutin-fr { position: absolute; left: 0; right: 0; top: 72%; text-align: center; color: #fff; font-size: min(3.6vh, 2.6vw); font-style: italic; letter-spacing: .08em;
+  text-shadow: 0 2px 0 #000; animation: textIn .5s .7s cubic-bezier(.2, .9, .3, 1) both, textOut 3.5s linear both; }
+.cutin-elems { position: absolute; left: 0; right: 0; top: 79%; display: flex; justify-content: center; gap: 1.2vw; animation: textIn .5s .85s both, textOut 3.5s linear both; }
+.cutin-elems span { padding: .2em 1em; border: 2px solid var(--c1); border-radius: 999px; color: #fff; background: rgba(0, 0, 0, .55); font-size: min(2.8vh, 2vw); letter-spacing: .2em; font-weight: 800; }
+@keyframes textIn { 0% { opacity: 0; transform: translateX(-60px); } 100% { opacity: 1; transform: none; } }
+@keyframes textOut { 0%, 74% { opacity: 1; } 100% { opacity: 0; } }

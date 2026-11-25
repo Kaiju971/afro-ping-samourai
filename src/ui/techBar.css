@@ -1,0 +1,19 @@
+/* Barre des techniques (bas de l'écran de jeu) : onglets 1-5 + éléments choisis */
+.tech-bar { position: absolute; left: 21%; right: 1.5%; bottom: 1.2vh; height: 8.5vh; display: flex; z-index: 12; pointer-events: none; }
+.tech-tab { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: .5em; margin-right: -1.2%;
+  color: #fff; font-style: italic; font-weight: 900; letter-spacing: .02em; font-size: clamp(11px, 2.1vh, 24px); text-shadow: 0 2px 0 #0007;
+  background: linear-gradient(180deg, rgba(160, 140, 230, .62), rgba(110, 92, 190, .72));
+  clip-path: polygon(0 0, 93% 0, 100% 50%, 93% 100%, 0 100%, 7% 50%); transition: background .15s, transform .15s; }
+.tech-tab:first-child { clip-path: polygon(0 0, 93% 0, 100% 50%, 93% 100%, 0 100%); }
+.tech-tab small { position: absolute; left: 11%; top: 8%; font-size: .62em; font-style: normal; opacity: .75; }
+.tech-tab.on { background: linear-gradient(180deg, #17101f, #05030a); color: #fff; transform: translateY(-3px); box-shadow: inset 0 -4px 0 #ff6a3d; }
+.tech-tab.on span { text-shadow: 0 0 12px #ff6a3d; }
+.tech-tab.locked { filter: grayscale(.8) brightness(.7); opacity: .6; }
+.tech-tab em { font-style: normal; font-size: .75em; color: #ffb27a; }
+
+.tech-els { position: absolute; right: 1.8%; bottom: 11vh; z-index: 12; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: .6vh .5vw;
+  width: min(15vw, 230px); padding: 1vh .8vw; background: rgba(255, 255, 255, .22); border-radius: 12px; backdrop-filter: blur(3px); }
+.tech-el { width: 5.4vh; height: 5.4vh; display: grid; place-items: center; border-radius: 50%; background: rgba(10, 8, 20, .35); opacity: .38; filter: grayscale(.6); border: 3px solid transparent; transition: all .15s; }
+.tech-el img { width: 78%; height: 78%; object-fit: contain; }
+.tech-el.on { opacity: 1; filter: none; border-color: #26c060; background: rgba(10, 8, 20, .6); }
+.tech-el.act { transform: scale(1.22); border-color: #ffd34a; box-shadow: 0 0 14px #ffd34a, 0 0 4px #fff inset; }

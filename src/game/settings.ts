@@ -28,12 +28,14 @@ export type Quality = 'low' | 'medium' | 'high'
 export interface Settings {
   keys: Record<ActionId, string>
   music: number        // 0..1
+  voice: number        // 0..2,5 : voix des techniques (au-dessus de 1 = amplifiée)
+  duckMusic: boolean   // baisse la musique pendant qu'une voix parle
   quality: Quality
   shadows: boolean
   showHelp: boolean    // aide des touches affichée en jeu
 }
 const KEY = 'afro-ping-samourai-settings-v1'
-export const defaultSettings = (): Settings => ({ keys: { ...DEFAULT_KEYS }, music: 0.6, quality: 'high', shadows: true, showHelp: true })
+export const defaultSettings = (): Settings => ({ keys: { ...DEFAULT_KEYS }, music: 0.6, voice: 1.5, duckMusic: true, quality: 'high', shadows: true, showHelp: true })
 
 let current: Settings = (() => {
   try {

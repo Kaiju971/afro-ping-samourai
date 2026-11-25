@@ -6,6 +6,8 @@ class AudioManager {
   private current = ''
   private token = 0
   volume = 0.6
+  private duckF = 1 // 1 = normal ; < 1 = musique baissée pendant une voix
+  private duckTimer = 0
 
   play(file: string, onFail?: (file: string) => void) {
     if (file === this.current) return
@@ -24,7 +26,7 @@ class AudioManager {
       if (mine !== this.token) return
       const a = new Audio(url)
       a.loop = true
-      a.volume = this.volume
+      a.volume = this.volume * this.duckF
       this.el = a
       a.play().catch(err => {
         if (err?.name !== 'NotAllowedError') return fail(err)
@@ -38,7 +40,19 @@ class AudioManager {
     }).catch(fail)
   }
 
-  setVolume(v: number) { this.volume = v; if (this.el) this.el.volume = v }
+  setVolume(v: number) { this.volume = v; if (this.el) this.el.volume = v * this.duckF }
+
+  /** Baisse la musique (on = true) puis la rétablit en douceur (on = false) : sert à bien entendre les voix. */
+  duck(on: boolean) {
+    clearInterval(this.duckTimer)
+    const target = on ? 0.22 : 1
+    this.duckTimer = window.setInterval(() => {
+      this.duckF += (target - this.duckF) * 0.35
+      if (Math.abs(target - this.duckF) < 0.02) { this.duckF = target; clearInterval(this.duckTimer) }
+      if (this.el) this.el.volume = this.volume * this.duckF
+    }, 40)
+    if (on) setTimeout(() => this.duck(false), 7000) // sécurité : la musique revient toujours
+  }
 
   stop() {
     this.token++

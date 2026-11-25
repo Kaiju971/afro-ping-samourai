@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { CharacterDef } from "./characters";
+import { discoverRig, type RigTemplate, type RiggedActor } from "./rigged";
 import { loadHeroModel } from "./Player";
 import { buildMenuDecor } from "./menuDecor";
 import { applyAfro } from "./afro";
@@ -18,8 +20,9 @@ const MENU_LAYERS: LayerSpec[] = [
 ];
 const MENU_FX: FxSpec = { mist: "auto", leaves: "auto", rays: true }; // effets animés par-dessus
 
-let introDone = false; // l'arrivée du héros ne se joue qu'une fois par session
-const INTRO_DUR = 4.2;
+let introDone = false; // la grande arrivée du héros ne se joue qu'une fois par session
+const INTRO_DUR = 4.2; // 1re arrivée
+const SWITCH_DUR = 2.6; // arrivée quand on change de personnage
 
 export type StageMode = "main" | "forge" | "side";
 // Cadrage du héros selon l'écran : x = décalage (x la largeur dispo), s = taille, rim/key = lumières
@@ -27,7 +30,7 @@ const MODES: Record<
   StageMode,
   { x: number; s: number; rim: number; key: number }
 > = {
-  main: { x: 1, s: 1.35, rim: 1, key: 1 }, // accueil : le héros en grand
+  main: { x: 0.6, s: 1.35, rim: 1, key: 1 }, // accueil : le héros en grand (décalé à gauche du bouton JOUER)
   forge: { x: 0.85, s: 1.25, rim: 1.7, key: 1.1 }, // forge : lumière du sabre renforcée
   side: { x: 1.35, s: 0.9, rim: 0.8, key: 0.8 }, // niveaux / extra : plus discret
 };
@@ -41,6 +44,7 @@ export class MenuStage {
   private hero = new THREE.Group();
   private model: THREE.Object3D | null = null;
   private sprite: THREE.Mesh | null = null;
+  private rigActor: RiggedActor | null = null; // personnage rigué animé (public/models/<id>.glb)
   private halo: THREE.Sprite | null = null;
   private afro: THREE.Object3D | null = null;
   private key = new THREE.DirectionalLight(0xff9a8a, 3);
@@ -66,6 +70,10 @@ export class MenuStage {
   private afroColor = 0x1a1210;
   private raf = 0;
   private introOn = false;
+  private introDur = INTRO_DUR;
+  private charDef: CharacterDef | null = null;
+  private ready = false;
+  private swapToken = 0;
   private introT = 0;
   private t = 0;
   private disposed = false;
@@ -151,10 +159,14 @@ export class MenuStage {
 
   async init() {
     // Une illustration du héros (public/hero/hero_menu.png ou .webp, fond transparent) remplace le modèle 3D dans les menus.
-    const art = await findImage("hero_menu", "hero");
-    if (art) await this.useArt(art);
-    else await this.useModel();
+    if (this.charDef) await this.showCharacter(this.charDef);
+    else {
+      const art = await findImage("hero_menu", "hero");
+      if (art) await this.useArt(art);
+      else await this.useModel();
+    }
     if (this.disposed) return;
+    this.ready = true;
     this.applyLook();
     this.cur.x = this.targetX();
     this.introOn = !introDone;
@@ -184,12 +196,63 @@ export class MenuStage {
     this.hero.rotation.y = -0.45;
   }
 
-  private async useArt(url: string) {
+  /** Change le personnage affiché dans le menu ; le nouveau personnage arrive en marchant. */
+  setCharacter(def: CharacterDef) {
+    if (this.charDef?.id === def.id) return;
+    const first = !this.charDef;
+    this.charDef = def;
+    if (first || !this.ready) return; // au tout début, init() s'en charge
+    void this.showCharacter(def).then(() => {
+      if (this.disposed) return;
+      this.introDur = SWITCH_DUR;
+      this.introT = 0;
+      this.introOn = true;
+    });
+  }
+
+  private clearHero() {
+    for (const o of [this.sprite, this.halo, this.model]) if (o) this.hero.remove(o);
+    if (this.rigActor) this.hero.remove(this.rigActor.root);
+    this.rigActor = null;
+    this.sprite = null;
+    this.halo = null;
+    this.model = null;
+    this.afro = null;
+  }
+
+  private async showCharacter(def: CharacterDef) {
+    const token = ++this.swapToken;
+    this.clearHero();
+    const tpl = await discoverRig(def.id, def.menuHeight); // modèle rigué déposé ? il marche et respire dans le menu
+    if (token !== this.swapToken) return;
+    if (tpl) {
+      this.useRig(tpl);
+      this.applyLook();
+      return;
+    }
+    try {
+      await this.useArt(def.art, def.menuHeight);
+    } catch {
+      if (def.kind === "model") await this.useModel(); // image absente : modèle 3D de secours
+    }
+    if (token !== this.swapToken) this.clearHero(); // un autre changement est arrivé entre-temps
+    this.applyLook();
+  }
+
+  private useRig(tpl: RigTemplate) {
+    const actor = tpl.instantiate();
+    this.rigActor = actor;
+    this.hero.add(actor.root);
+    this.hero.rotation.y = -0.3; // légèrement tourné vers le menu
+    actor.play("idle");
+  }
+
+  private async useArt(url: string, height = 2.0) {
     const tex = await new THREE.TextureLoader().loadAsync(url);
     if (this.disposed) return;
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
-    const H = 2.0,
+    const H = height,
       ia = tex.image.width / tex.image.height;
     const geo = new THREE.PlaneGeometry(H * ia, H);
     geo.translate(0, H / 2, 0); // pieds posés au sol
@@ -295,7 +358,7 @@ export class MenuStage {
     this.ground.visible = this.aura.visible = !this.introOn;
     if (this.introOn) {
       this.introT += dt;
-      const p = Math.min(1, this.introT / INTRO_DUR),
+      const p = Math.min(1, this.introT / this.introDur),
         e = 1 - Math.pow(1 - p, 2),
         walk = 1 - e;
       this.hero.position.x = this.cur.x * (0.35 + 0.65 * e);
@@ -303,6 +366,10 @@ export class MenuStage {
       this.hero.position.y =
         Math.abs(Math.sin(this.introT * 7.5)) * 0.16 * (0.3 + 0.7 * walk); // pas lourds, de plus en plus doux
       this.hero.rotation.z = Math.sin(this.introT * 7.5) * 0.05 * walk; // balancement de marche
+      if (this.rigActor) {
+        this.hero.position.y = 0;
+        this.rigActor.play("run", { speed: 0.5 + 1.1 * walk }); // vraie marche, qui ralentit à l'arrivée
+      }
       if (this.sprite)
         (this.sprite.material as THREE.MeshBasicMaterial).opacity = Math.min(
           1,
@@ -311,8 +378,10 @@ export class MenuStage {
       if (p >= 1) {
         this.introOn = false;
         introDone = true;
+        this.introDur = SWITCH_DUR;
         this.hero.position.set(this.cur.x, 0, 0);
         this.hero.rotation.z = 0;
+        this.rigActor?.play("idle");
         document.body.classList.add("menu-ready"); // l'interface du menu apparaît
       }
     }
@@ -332,6 +401,14 @@ export class MenuStage {
     }
     this.embers.geometry.attributes.position.needsUpdate = true;
 
+    this.rigActor?.update(dt);
+    // caméra façon Call of Duty : elle avance doucement pendant l'arrivée, puis flotte légèrement
+    const kc = this.introOn ? 1 - Math.min(1, this.introT / this.introDur) : 0;
+    this.camera.position.set(
+      Math.sin(this.t * 0.31) * 0.12 + kc * 0.5,
+      1.5 + Math.sin(this.t * 0.47) * 0.05 + kc * 0.15,
+      6.5 + kc * 1.2,
+    );
     this.camera.lookAt(0, 1.25, 0);
     this.backdrop.update(dt, this.t, 0, this.camera.position.y, 1.25);
     this.renderer.render(this.scene, this.camera);

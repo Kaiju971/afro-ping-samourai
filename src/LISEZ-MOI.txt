@@ -1,0 +1,44 @@
+MISE À JOUR V4 : volume des voix dans les Paramètres, App.tsx adapté, animations d'attente en T-pose ignorées
+==========================================================================================================
+
+1) INSTALLATION (ne remplace PAS tout le dossier src)
+   - Arrête le serveur (Ctrl+C).
+   - Dossier "game" de ce zip : sélectionne tous les fichiers (Cmd+A), glisse-les dans  src/game  (remplacer).
+   - Dossier "ui" de ce zip    : pareil, dans  src/ui
+   - App.tsx (à la racine du zip) : remplace  src/App.tsx   (c'est TON fichier, avec mes ajouts : voir plus bas)
+   - Relance :  npm run dev
+   Ce zip contient aussi les corrections de la dernière fois (characters.ts : tailles du menu, MenuStage.ts : héros décalé) :
+   plus aucune modification manuelle à faire. Si tu avais changé les textes de characters.ts, remets-les.
+
+2) VOLUME DES VOIX (Paramètres > AUDIO)
+   - Curseur "Voix des techniques" : de 0 à 250 % (au-dessus de 100 %, la voix est amplifiée). Réglé à 150 % par défaut.
+   - Bouton "Écouter la voix" pour tester sans lancer le jeu. N'oublie pas "Sauvegarder".
+   - "Musique pendant les voix : La baisser" (activé par défaut) : la musique baisse automatiquement pendant qu'une voix parle,
+     puis remonte en douceur. C'est souvent ce qui empêche d'entendre le nom des techniques.
+   - Jutsu SPÉCIAUX : voix  public/audio/voices/<id>.mp3  (sinon default.mp3).
+     tenchi_raijin  raiko_suijin  shiden_no_arashi  goka_hekireki  fujin_no_ryuboku
+     hisho_suiga  karyu_gufu  doryu_sobaku  kisho_kagero  yogan_no_hoko
+   - Jutsu SIMPLES (Ninjutsu) : voix seulement si le fichier existe : katon.mp3  suiton.mp3  futon.mp3  doton.mp3  raiton.mp3
+     (sans fichier : pas de voix, pour ne pas jouer le mauvais nom).
+   - Genjutsu : cri de corbeau, ou public/audio/voices/corbeau.mp3 pour un vrai son.
+
+3) TON App.tsx
+   Code de test (actif) :
+   - TEST_UNLOCK_ALL débloque maintenant AUSSI toutes les techniques (5 éléments, Nunchaku, Voix du corbeau) et choisit 3 éléments.
+   - L'ancien useEffect est remplacé par une initialisation au chargement (même résultat, et plus d'erreur ESLint).
+   - "Effacer la sauvegarde" efface aussi les techniques débloquées (resetTech).
+   Vrai code (commenté) : même chose, pour quand tu le réactiveras :
+   - <Scrolls back={back} save={save} upd={upd} />  (sinon les déblocages avec kobans ne marchent pas)
+   - import { resetTech } ... et l'appel resetTech() dans onClearSave.
+   Quand tu repasses au vrai code, pense aussi à effacer la sauvegarde (Paramètres) pour repartir propre.
+
+4) PERSONNAGES RIGUÉS : ce que disent tes lignes [rig]
+   - ping.glb : 6 animations (run, death, idle…), 64 os "pied" : OK. Le choix du pied est maintenant plus malin avec autant d'os.
+   - yuma.glb : idle, run, jump : OK.
+   - cassie.glb : UNE seule animation (run). Elle n'a donc ni attente, ni saut, ni attaque : elle s'arrête sur une pose de la marche.
+     Pour mieux : cassie_idle.glb, cassie_jump.glb, cassie_attack.glb... (Mixamo, glb, "Without Skin").
+   - Si une animation "idle" tient les bras écartés ou levés (T-pose), elle est maintenant ignorée, avec un message dans la console :
+     "remarques: animation idle ignorée...". Ajoute alors une vraie attente (ex. yuma_idle.glb avec les bras le long du corps).
+
+5) TITRE EN HAUT À GAUCHE
+   Fausse alerte de ma part : à pleine résolution "AFRO PING SAMOURAÏ" s'affiche en entier. Rien à corriger.

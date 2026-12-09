@@ -1,0 +1,45 @@
+MISE À JOUR V6 : le mode EXTRA est remplacé par le DOJO et les ARCHIVES
+=======================================================================
+
+1) INSTALLATION (ne remplace PAS tout le dossier src)
+   - Arrête le serveur (Ctrl+C).
+   - Dossier "game" de ce zip : sélectionne tous les fichiers (Cmd+A), glisse-les dans  src/game  (remplacer).
+   - Dossier "ui" de ce zip    : pareil, dans  src/ui
+   - App.tsx (à la racine du zip) : remplace  src/App.tsx
+   - Dossier "images" : copie  icon_dojo.webp  et  icon_archives.webp  dans  public/ui/
+                        et déplace les dossiers  dojo  et  archives  DANS  public/ui/   (nouveaux dossiers, rien à fusionner)
+   - Relance :  npm run dev
+   App.tsx et Home.tsx sont TES fichiers (celui que tu m'as envoyé), modifiés. Si tu les as changés depuis, ne les remplace pas :
+   envoie-les moi.
+
+2) CE QUI CHANGE DANS LE MENU
+   - EXTRA disparaît de la barre de gauche : DOJO et ARCHIVES prennent sa place (6 boutons).
+   - Le fichier ui/ExtraScreen.tsx n'est plus utilisé : tu peux le supprimer. J'ai laissé en place le mode de jeu "extra" et les champs
+     de sauvegarde (extraBest, gifts) : dis-moi quand je peux les retirer.
+
+3) LE DOJO (maquette Figma : 3 cartes à gauche, affiche au centre, 3 cartes à droite)
+   - 6 disciplines : Kunaï, Taïjutsu, Éléments, Ninjutsu, Genjutsu, Techniques secrètes. Chaque carte montre sa progression et sa couleur.
+   - États d'une compétence : Inconnue -> Découverte -> En apprentissage -> Maîtrisée (-> Expertise -> Maîtrise ultime).
+   - Cycle : découverte (histoire) -> Dojo -> démonstration -> entraînement -> épreuve -> acquisition. "Commencer l'entraînement" fait
+     passer une compétence découverte en apprentissage.
+   - Les ÉLÉMENTS ont 5 niveaux chacun ; les combinaisons du NINJUTSU se découvrent quand leurs deux éléments sont maîtrisés.
+   - La maîtrise débloque l'élément / la compétence correspondante (Parchemin et jeu : nunchaku, corbeau, sommeil, éléments).
+   - Une annonce « 🥷 Nouvelle compétence découverte ! Rendez-vous au Dojo… » apparaît dans le menu quand un boss en révèle une.
+     Qui révèle quoi : tableau DISCOVERY dans game/dojo.ts (mon exemple : à adapter à ton scénario).
+   - LES ÉPREUVES NE SONT PAS ENCORE JOUABLES. En mode test (TEST_UNLOCK_ALL = true dans App.tsx), un bouton "Valider l'épreuve"
+     permet de tester tout le cycle. Le mode test maîtrise aussi tout d'un coup.
+   - Échap / B : revient d'abord au hall du Dojo, puis au menu.
+
+4) LES ARCHIVES (maquette Figma)
+   - Personnages (+ Amane, débloquée à la fin), Ennemis (Irakusa et ses soldats), Boss (tes 13 boss, débloqués quand tu les bats,
+     avec leur nom et pouvoir réels), Histoire, Cinématiques (revoir l'introduction : marche ; la fin n'est pas encore branchée),
+     Musique (les 30 musiques, débloquées quand tu les as entendues ; bouton Écouter), Illustrations (décors des niveaux), Secrets.
+   - Les textes de l'Histoire sont provisoires : écris les tiens dans game/archives.ts.
+
+5) IMAGES : CE QU'IL ME FAUT DE TA PART
+   Ton export Figma est une image à plat (boutons et textes dessinés dessus) : je n'ai pu réutiliser proprement que les AFFICHES du
+   centre. Pour les fonds et les tuiles, exporte-les SANS boutons ni texte et dépose-les (png ou webp) :
+     public/ui/dojo/bg_left.webp       public/ui/dojo/bg_right.webp
+     public/ui/archives/bg_left.webp   public/ui/archives/bg_right.webp
+     public/ui/archives/personnages.webp  ennemis.webp  boss.webp  histoire.webp  cinematiques.webp  musique.webp  illustrations.webp  secrets.webp
+   Ils sont pris automatiquement (sans eux : un dégradé et des icônes provisoires).

@@ -495,6 +495,7 @@ export function buildWorld(
       );
       part.position.set((gx + seg[0]) / 2, -1, -12);
       part.receiveShadow = true;
+      part.visible = false;
       scene.add(part);
       groundParts.push(part);
     }

@@ -77,14 +77,16 @@ export type Screen =
   | "equip"
   | "scrolls"
   | "settings"
-  | "extra";
+  | "dojo"
+  | "archives";
 
 const ITEMS: { id: Screen; label: string; icon?: string; emoji?: string }[] = [
   { id: "levels", label: "AVENTURE", icon: "icon_swords.webp" },
   { id: "forge", label: "FORGE", icon: "icon_forge.webp" },
   { id: "scrolls", label: "PARCHEMIN", icon: "icon_scroll.webp" },
   { id: "equip", label: "ÉQUIPEMENTS", icon: "armor.webp" },
-  { id: "extra", label: "EXTRA", emoji: "🎁" },
+  { id: "dojo", label: "DOJO", icon: "icon_dojo.webp" },
+  { id: "archives", label: "ARCHIVES", icon: "icon_archives.webp" },
 ];
 
 function Gears() {

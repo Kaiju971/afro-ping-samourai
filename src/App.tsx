@@ -8,7 +8,8 @@
 // import { Equipment } from "./ui/Equipment";
 // import { Scrolls } from "./ui/Scrolls";
 // import { SettingsScreen } from "./ui/SettingsScreen";
-// import { ExtraScreen } from "./ui/ExtraScreen";
+// import { Dojo } from "./ui/Dojo";
+// import { Archives } from "./ui/Archives";
 // import { ErrorBoundary } from "./ui/ErrorBoundary";
 // import { loadSave, persist, resetSave, type Save } from "./game/save";
 // import { MAX_SWORD_LEVEL } from "./game/swords";
@@ -17,23 +18,24 @@
 // import { getSettings } from "./game/settings";
 // import { CharacterId } from "./game/characters";
 // import { resetTech } from "./game/techniques";
+// import { discoverForLevel, getSkill, resetDojo } from "./game/dojo";
+// import { resetArchives } from "./game/archives";
 // import type { EndResult } from "./game/Game";
 // import "./App.css";
-
+//
 // type Play = { mode: "level" | "extra"; levelId: number } | null;
-
+//
 // export default function App() {
 //   const [save, setSave] = useState<Save>(loadSave);
 //   const [screen, setScreen] = useState<Screen>("main");
 //   const [play, setPlay] = useState<Play>(null);
-
+//   // compétences découvertes en battant un boss : annoncées dans le menu (« Rendez-vous au Dojo »)
+//   const [found, setFound] = useState<string[]>([]);
+//
 //   // L'intro ne se montre qu'au premier lancement de la session :
 //   // un F5 la rejoue (pratique pour tester), un retour menu ne la rejoue pas.
-//   // const [showIntro, setShowIntro] = useState<boolean>(
-//   //   () => !sessionStorage.getItem("intro-seen"),
-//   // );
 //   const [showIntro, setShowIntro] = useState<boolean>(true);
-
+//
 //   // Curseur "main" de ton design + volume enregistré
 //   useEffect(() => {
 //     document.documentElement.style.setProperty(
@@ -45,12 +47,12 @@
 //     const t = setTimeout(() => document.body.classList.add("menu-ready"), 9000);
 //     return () => clearTimeout(t);
 //   }, []);
-
+//
 //   // Musique des menus : joue tant qu'on n'est ni en jeu ni dans l'intro
 //   useEffect(() => {
 //     if (!play && !showIntro) audio.play(MENU_MUSIC);
 //   }, [play, showIntro]);
-
+//
 //   // Retour au menu principal : Échap ou B (désactivé pendant l'intro et en jeu)
 //   useEffect(() => {
 //     if (play || showIntro) return;
@@ -61,7 +63,7 @@
 //     addEventListener("keydown", k);
 //     return () => removeEventListener("keydown", k);
 //   }, [screen, play, showIntro]);
-
+//
 //   // Toute modification de la sauvegarde passe ici : copie, modification, enregistrement.
 //   const upd = (fn: (s: Save) => void) =>
 //     setSave((prev) => {
@@ -70,8 +72,12 @@
 //       persist(s);
 //       return s;
 //     });
-
-//   const applyResult = (r: EndResult) =>
+//
+//   const applyResult = (r: EndResult) => {
+//     if (r.type === "win") {
+//       const ids = discoverForLevel(r.levelId); // nouvelles compétences révélées par ce boss
+//       if (ids.length) setFound((f) => [...f, ...ids]);
+//     }
 //     upd((s) => {
 //       if (r.type === "win") {
 //         s.kobans += r.kobans;
@@ -90,21 +96,24 @@
 //           );
 //       }
 //     });
-
-//   // const startGame = () => {
-//   //   sessionStorage.setItem("intro-seen", "1");
-//   //   setShowIntro(false);
-//   // };
-//   // APRÈS (showIntro démarre à true : F5 rejoue l'intro, le retour menu non — plus besoin de sessionStorage) :
+//   };
+//
 //   const startGame = () => setShowIntro(false);
-
+//
+//   // l'annonce reste 12 s une fois le menu affiché
+//   useEffect(() => {
+//     if (play || !found.length) return;
+//     const t = setTimeout(() => setFound([]), 12000);
+//     return () => clearTimeout(t);
+//   }, [play, found]);
+//
 //   // Gestion du changement de personnage dans la sauvegarde
 //   const handleCharacterChange = (characterId: CharacterId) => {
 //     upd((s) => {
 //       s.character = characterId; // Assure-toi que ta structure Save possède bien une propriété pour le personnage (ex: s.character ou s.hero)
 //     });
 //   };
-
+//
 //   if (play) {
 //     return (
 //       <GameScene
@@ -119,12 +128,12 @@
 //     );
 //   }
 //   const back = () => setScreen("main");
-
+//
 //   return (
 //     <div className="menu-root">
 //       {/* Intro cinématique : par-dessus tout, une seule fois par session */}
 //       {showIntro && <Intro onPlay={startGame} />}
-
+//
 //       <MenuStage mode="main" save={save} />
 //       <Home
 //         save={save}
@@ -132,6 +141,13 @@
 //         dim={screen !== "main"}
 //         onCharacter={handleCharacterChange}
 //       />
+//       {found.length > 0 && (
+//         <div className="skill-toast" onClick={() => setFound([])}>
+//           🥷 <b>Nouvelle compétence découverte !</b>
+//           <span>{found.map((id) => getSkill(id)?.name ?? id).join(" · ")}</span>
+//           <small>Rendez-vous au Dojo pour apprendre à la maîtriser.</small>
+//         </div>
+//       )}
 //       <ErrorBoundary key={screen} onBack={back}>
 //         {screen === "levels" && (
 //           <Adventure
@@ -149,16 +165,23 @@
 //             onClearSave={() => {
 //               setSave(resetSave());
 //               resetTech(); // efface aussi les techniques débloquées (Parchemin)
+//               resetDojo();
+//               resetArchives();
 //               back();
 //             }}
 //           />
 //         )}
-//         {screen === "extra" && (
-//           <ExtraScreen
-//             save={save}
-//             upd={upd}
+//         {screen === "dojo" && <Dojo back={back} testMode={false} />}
+//         {screen === "archives" && (
+//           <Archives
 //             back={back}
-//             play={() => setPlay({ mode: "extra", levelId: 1 })}
+//             cleared={save.cleared}
+//             onCinematic={(which) => {
+//               if (which === "intro") {
+//                 setScreen("main");
+//                 setShowIntro(true); // rejoue l'introduction
+//               }
+//             }}
 //           />
 //         )}
 //       </ErrorBoundary>
@@ -180,7 +203,8 @@ import { Forge } from "./ui/Forge";
 import { Equipment } from "./ui/Equipment";
 import { Scrolls } from "./ui/Scrolls";
 import { SettingsScreen } from "./ui/SettingsScreen";
-import { ExtraScreen } from "./ui/ExtraScreen";
+import { Dojo } from "./ui/Dojo";
+import { Archives } from "./ui/Archives";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { loadSave, persist, resetSave, type Save } from "./game/save";
 import { MAX_SWORD_LEVEL } from "./game/swords";
@@ -189,6 +213,8 @@ import { MENU_MUSIC } from "./game/music";
 import { getSettings } from "./game/settings";
 import { CharacterId } from "./game/characters";
 import { resetTech, unlockAllTechniques } from "./game/techniques";
+import { discoverForLevel, getSkill, resetDojo, unlockAllDojo } from "./game/dojo";
+import { resetArchives, unlockAllArchives } from "./game/archives";
 import type { EndResult } from "./game/Game";
 import "./App.css";
 
@@ -207,11 +233,15 @@ export default function App() {
       persist(s);
       // éléments (Ninjutsu), Genjutsu et Taïjutsu (Nunchaku…) du Parchemin
       unlockAllTechniques();
+      unlockAllDojo(); // toutes les compétences du Dojo maîtrisées
+      unlockAllArchives(); // toutes les musiques des Archives
     }
     return s;
   });
   const [screen, setScreen] = useState<Screen>("main");
   const [play, setPlay] = useState<Play>(null);
+  // compétences découvertes en battant un boss : annoncées dans le menu (« Rendez-vous au Dojo »)
+  const [found, setFound] = useState<string[]>([]);
 
   // L'intro ne se montre qu'au premier lancement de la session :
   // un F5 la rejoue (pratique pour tester), un retour menu ne la rejoue pas.
@@ -254,7 +284,11 @@ export default function App() {
       return s;
     });
 
-  const applyResult = (r: EndResult) =>
+  const applyResult = (r: EndResult) => {
+    if (r.type === "win") {
+      const ids = discoverForLevel(r.levelId); // nouvelles compétences révélées par ce boss
+      if (ids.length) setFound((f) => [...f, ...ids]);
+    }
     upd((s) => {
       if (r.type === "win") {
         s.kobans += r.kobans;
@@ -273,8 +307,16 @@ export default function App() {
           );
       }
     });
+  };
 
   const startGame = () => setShowIntro(false);
+
+  // l'annonce reste 12 s une fois le menu affiché
+  useEffect(() => {
+    if (play || !found.length) return;
+    const t = setTimeout(() => setFound([]), 12000);
+    return () => clearTimeout(t);
+  }, [play, found]);
 
   // Gestion du changement de personnage dans la sauvegarde
   const handleCharacterChange = (characterId: CharacterId) => {
@@ -310,6 +352,13 @@ export default function App() {
         dim={screen !== "main"}
         onCharacter={handleCharacterChange}
       />
+      {found.length > 0 && (
+        <div className="skill-toast" onClick={() => setFound([])}>
+          🥷 <b>Nouvelle compétence découverte !</b>
+          <span>{found.map((id) => getSkill(id)?.name ?? id).join(" · ")}</span>
+          <small>Rendez-vous au Dojo pour apprendre à la maîtriser.</small>
+        </div>
+      )}
       <ErrorBoundary key={screen} onBack={back}>
         {screen === "levels" && (
           <Adventure
@@ -327,16 +376,23 @@ export default function App() {
             onClearSave={() => {
               setSave(resetSave());
               resetTech(); // efface aussi les techniques débloquées (Parchemin)
+              resetDojo();
+              resetArchives();
               back();
             }}
           />
         )}
-        {screen === "extra" && (
-          <ExtraScreen
-            save={save}
-            upd={upd}
+        {screen === "dojo" && <Dojo back={back} testMode={TEST_UNLOCK_ALL} />}
+        {screen === "archives" && (
+          <Archives
             back={back}
-            play={() => setPlay({ mode: "extra", levelId: 0 })}
+            cleared={save.cleared}
+            onCinematic={(which) => {
+              if (which === "intro") {
+                setScreen("main");
+                setShowIntro(true); // rejoue l'introduction
+              }
+            }}
           />
         )}
       </ErrorBoundary>

@@ -41,9 +41,22 @@ function loadGLTF(url: string): Promise<GLTF> {
   return p;
 }
 
-const clipCache = new Map<string, Promise<THREE.AnimationClip | null>>();
+/** Pose de repos de l'os du bassin dans le fichier d'animation (rotation locale + orientation du parent) : sert à corriger les axes. */
+interface RootRest { q: THREE.Quaternion; parentQ: THREE.Quaternion }
+interface ClipFile { clip: THREE.AnimationClip; rest: RootRest | null }
+
+function restOf(root: THREE.Object3D): RootRest | null {
+  root.updateMatrixWorld(true);
+  const found: THREE.Object3D[] = [];
+  root.traverse((o) => { if (!found.length && (o as THREE.Bone).isBone && /hips|pelvis/i.test(o.name)) found.push(o); });
+  const hips = found[0];
+  if (!hips) return null;
+  return { q: hips.quaternion.clone(), parentQ: hips.parent ? hips.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion() };
+}
+
+const clipCache = new Map<string, Promise<ClipFile | null>>();
 /** Lit UNE animation depuis un fichier .glb ou .fbx (Mixamo, avec ou sans maillage : seul le mouvement est gardé). */
-function loadClipFile(url: string): Promise<THREE.AnimationClip | null> {
+function loadClipFile(url: string): Promise<ClipFile | null> {
   let p = clipCache.get(url);
   if (!p) {
     p = (async () => {
@@ -52,9 +65,11 @@ function loadClipFile(url: string): Promise<THREE.AnimationClip | null> {
         const head = new TextDecoder().decode(buf.slice(0, 18));
         if (!/Kaydara FBX|; FBX/.test(head)) throw new Error(`FBX introuvable : ${url}`);
         const { FBXLoader } = await import("three/examples/jsm/loaders/FBXLoader.js");
-        return new FBXLoader().parse(buf, "").animations[0] ?? null;
+        const g = new FBXLoader().parse(buf, "");
+        return g.animations[0] ? { clip: g.animations[0], rest: restOf(g) } : null;
       }
-      return (await loadGLTF(url)).animations[0] ?? null;
+      const gl = await loadGLTF(url);
+      return gl.animations[0] ? { clip: gl.animations[0], rest: restOf(gl.scene) } : null;
     })();
     clipCache.set(url, p);
     p.catch(() => clipCache.delete(url));
@@ -103,6 +118,7 @@ export class RigTemplate {
   restOffset = 0; // idem pour la pose debout (marche figée)
   feetCount = 0; // os de pieds trouvés
   notes: string[] = []; // remarques affichées dans la console (animations ignorées, etc.)
+  report: Record<string, string> = {}; // pour chaque animation : pistes liées / pistes du fichier
   spare = new Map<AnimName, THREE.AnimationClip>(); // animations de la bibliothèque partagée (comblent les manques)
   constructor(readonly scene: THREE.Object3D, readonly height: number) {}
 
@@ -143,28 +159,53 @@ export async function loadRig(spec: RigSpec): Promise<RigTemplate> {
   const gltf = await loadGLTF(spec.url);
   const tpl = new RigTemplate(gltf.scene, spec.height);
   // Animation "sur place" + on retire les pistes dont l'os n'existe pas sur CE personnage (sinon avertissements en pagaille)
-  const prep = (clip: THREE.AnimationClip) => {
+  const prep = (clip: THREE.AnimationClip, rest: RootRest | null) => {
     const d = inPlace(clip);
     d.tracks = d.tracks.filter((t) => !!tpl.scene.getObjectByName(t.name.slice(0, t.name.lastIndexOf("."))));
+    // AXES : les animations Mixamo ont l'axe vertical Y ; un modèle exporté avec l'axe Z vertical (Blender) se retrouve couché.
+    // On recale la rotation de l'os du bassin (la seule dont le repère change) en comparant les poses de repos des deux squelettes.
+    const track = d.tracks.find((t) => /(hips|pelvis)[^.]*\.quaternion$/i.test(t.name));
+    const node = track && tpl.scene.getObjectByName(track.name.slice(0, track.name.lastIndexOf(".")));
+    if (track && node && rest) {
+      tpl.scene.updateMatrixWorld(true);
+      const A = node.parent ? node.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion();
+      const left = A.clone().invert().multiply(rest.parentQ); // A⁻¹ · Af
+      const right = rest.q.clone().invert().multiply(rest.parentQ.clone().invert()).multiply(A).multiply(node.quaternion); // Rf⁻¹ · Af⁻¹ · A · Rm
+      const v = track.values.slice();
+      const q = new THREE.Quaternion();
+      for (let i = 0; i < v.length; i += 4) {
+        q.set(v[i], v[i + 1], v[i + 2], v[i + 3]).premultiply(left).multiply(right).normalize();
+        v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w;
+      }
+      track.values = v;
+    }
     return d;
+  };
+  /** Prépare et range un clip ; signale ceux qui ne se lient pas (ou mal) au squelette de ce personnage. */
+  const put = (store: Map<AnimName, THREE.AnimationClip>, name: AnimName, clip: THREE.AnimationClip, rest: RootRest | null = null, where = "") => {
+    const d = prep(clip, rest);
+    if (d.tracks.length < 5) { tpl.notes.push(`${name}${where} : inutilisable (${d.tracks.length}/${clip.tracks.length} pistes liées : noms d'os différents ?)`); return; }
+    if (d.tracks.length < clip.tracks.length * 0.6) { tpl.notes.push(`${name}${where} : ignorée, seulement ${d.tracks.length}/${clip.tracks.length} pistes liées (les os non animés resteraient en T-pose)`); return; }
+    tpl.report[name + where] = `${d.tracks.length}/${clip.tracks.length} pistes`;
+    store.set(name, d);
   };
 
   // 1) clips du fichier principal
   const loose: THREE.AnimationClip[] = [];
   for (const clip of gltf.animations) {
     const hit = PATTERNS.find(([name, re]) => re.test(clip.name) && !tpl.clips.has(name));
-    if (hit) tpl.clips.set(hit[0], prep(clip));
+    if (hit) put(tpl.clips, hit[0], clip);
     else loose.push(clip);
   }
   // clips génériques : le premier devient la course (et sert de pose d'attente si rien d'autre)
-  if (loose.length && !tpl.clips.has("run")) tpl.clips.set("run", prep(loose[0]));
+  if (loose.length && !tpl.clips.has("run")) put(tpl.clips, "run", loose[0]);
 
   // 2) fichiers d'animation séparés (Mixamo : un fichier par animation)
   await Promise.all(
     Object.entries(spec.anims ?? {}).map(async ([name, url]) => {
       try {
-        const clip = await loadClipFile(url as string);
-        if (clip) tpl.clips.set(name as AnimName, prep(clip));
+        const f = await loadClipFile(url as string);
+        if (f) put(tpl.clips, name as AnimName, f.clip, f.rest, " (fichier du personnage)");
       } catch {
         /* animation absente : on l'ignore */
       }
@@ -175,8 +216,8 @@ export async function loadRig(spec: RigSpec): Promise<RigTemplate> {
   await Promise.all(
     Object.entries(spec.library ?? {}).map(async ([name, url]) => {
       try {
-        const clip = await loadClipFile(url as string);
-        if (clip) tpl.spare.set(name as AnimName, prep(clip));
+        const f = await loadClipFile(url as string);
+        if (f) put(tpl.spare, name as AnimName, f.clip, f.rest, " (bibliothèque)");
       } catch {
         tpl.notes.push(`bibliothèque : ${name} illisible (${url})`);
       }
@@ -372,7 +413,7 @@ export async function discoverRig(prefix: string, height: number): Promise<RigTe
   const library = await loadLibrary();
   try {
     const tpl = await loadRig({ url, height, anims, library });
-    console.info(`[rig] ${prefix}.glb`, { hauteur: height, animations: [...tpl.clips.keys()], osDePieds: tpl.feetCount, poseDebout: +tpl.restTime.toFixed(2), bibliotheque: Object.keys(library).length, remarques: tpl.notes });
+    console.info(`[rig] ${prefix}.glb`, { hauteur: height, animations: [...tpl.clips.keys()], osDePieds: tpl.feetCount, poseDebout: +tpl.restTime.toFixed(2), bibliotheque: Object.keys(library).length, pistes: tpl.report, remarques: tpl.notes });
     return tpl;
   } catch (e) {
     console.warn(`[rig] ${prefix}.glb illisible :`, e);

@@ -361,70 +361,111 @@ export class Game {
 
   // ---------- Boucle ----------
   private tick(dt: number) {
-    this.t += dt
-    if (this.phase === 'retry' && this.input.pressConfirm) this.continueHere()
-    if (this.phase === 'done' || this.phase === 'retry') { this.input.endFrame(); this.render(dt); return }
-    let sd = dt
-    if (this.hitStop > 0) { this.hitStop -= dt; sd = 0 }
-    if (this.cine >= 0) { // jutsu : arrêt sur image, puis ralenti pour bien voir l'attaque
-      this.cine += dt
-      sd = this.cine < 0.4 ? 0 : this.cine < 1.5 ? sd * 0.3 : sd
-      if (this.cine >= 1.5) this.cine = -1
+    // Récupère les entrées clavier, souris et manette à chaque frame
+    this.input.poll();
+    this.t += dt;
+    if (this.phase === "retry" && this.input.pressConfirm) this.continueHere();
+    if (this.phase === "done" || this.phase === "retry") {
+      this.input.endFrame();
+      this.render(dt);
+      return;
     }
-    const p = this.player
-    if (this.msgT > 0 && (this.msgT -= dt) <= 0) this.msg = ''
-    if (this.input.pressReset) { this.begin() }
+    let sd = dt;
+    if (this.hitStop > 0) {
+      this.hitStop -= dt;
+      sd = 0;
+    }
+    if (this.cine >= 0) {
+      // jutsu : arrêt sur image, puis ralenti pour bien voir l'attaque
+      this.cine += dt;
+      sd = this.cine < 0.4 ? 0 : this.cine < 1.5 ? sd * 0.3 : sd;
+      if (this.cine >= 1.5) this.cine = -1;
+    }
+    const p = this.player;
+    if (this.msgT > 0 && (this.msgT -= dt) <= 0) this.msg = "";
+    if (this.input.pressReset) {
+      this.begin();
+    }
 
     // Kunaï (clic droit) et attaque spéciale (E) : tirs alliés
-    this.kunaiCd -= sd; this.specialCd -= sd
-    if (!p.dead && (this.phase === 'run' || this.phase === 'arena')) {
+    this.kunaiCd -= sd;
+    this.specialCd -= sd;
+    if (!p.dead && (this.phase === "run" || this.phase === "arena")) {
       if (this.input.pressKunai && this.kunaiCd <= 0) {
-        this.kunaiCd = 0.45
-        this.projs.spawn({ shape: 'kunai', color: 0xdfe6f2, x: p.x + p.face * 0.8, y: p.y + 1, vx: p.face * 18,
-          friendly: true, dmg: Math.max(0.6, this.sword.dmg * 0.5), life: 1.2, r: 0.3 })
+        this.kunaiCd = 0.45;
+        this.projs.spawn({
+          shape: "kunai",
+          color: 0xdfe6f2,
+          x: p.x + p.face * 0.8,
+          y: p.y + 1,
+          vx: p.face * 18,
+          friendly: true,
+          dmg: Math.max(0.6, this.sword.dmg * 0.5),
+          life: 1.2,
+          r: 0.3,
+        });
       }
-      if (this.input.pressDigit) this.setTab(this.input.pressDigit)
-      if (this.input.pressTab) this.nextTechnique(this.input.tabBack ? -1 : 1)
-      if (this.input.pressSpecial && this.specialCd <= 0 && this.cine < 0) this.castTechnique()
+      if (this.input.pressDigit) this.setTab(this.input.pressDigit);
+      if (this.input.pressTab) this.nextTechnique(this.input.tabBack ? -1 : 1);
+      if (this.input.pressSpecial && this.specialCd <= 0 && this.cine < 0)
+        this.castTechnique();
     }
-    p.update(sd, this.input, this.t)
-    this.world.update(sd, this.camera.position.x)
-    this.enemies.update(sd, this.t, p)
+    p.update(sd, this.input, this.t);
+    this.world.update(sd, this.camera.position.x);
+    this.enemies.update(sd, this.t, p);
 
-    const { x0, x1 } = this.world.arena
+    const { x0, x1 } = this.world.arena;
     this.projs.update(sd, {
-      player: p, x0: x0 - 25, x1: x1 + 25, hurt: this.hurtPlayer,
+      player: p,
+      x0: x0 - 25,
+      x1: x1 + 25,
+      hurt: this.hurtPlayer,
       onParry: () => {
-        this.fx.burst(p.x + p.face, p.y + 1, 0x6ad0ff, 14)
-        if (this.sword.special === 'lifesteal') { p.heal(1); this.say('Masamune : la parade te soigne', 1.2) }
+        this.fx.burst(p.x + p.face, p.y + 1, 0x6ad0ff, 14);
+        if (this.sword.special === "lifesteal") {
+          p.heal(1);
+          this.say("Masamune : la parade te soigne", 1.2);
+        }
       },
       hitFoe: (q: Proj) => {
-        if (this.boss?.contains(q.x, q.y)) { this.boss.damage(q.dmg, q.dmg >= 3 ? 1 : SWORD_VS_BOSS); return true }
-        return this.enemies.hitPoint(q.x, q.y, q.dmg)
+        if (this.boss?.contains(q.x, q.y)) {
+          this.boss.damage(q.dmg, q.dmg >= 3 ? 1 : SWORD_VS_BOSS);
+          return true;
+        }
+        return this.enemies.hitPoint(q.x, q.y, q.dmg);
       },
-    })
-    this.pickups.update(sd, this.t, p, this.collect)
+    });
+    this.pickups.update(sd, this.t, p, this.collect);
 
-    if (this.extra) this.tickExtra(sd)
-    else this.tickLevel(sd)
+    if (this.extra) this.tickExtra(sd);
+    else this.tickLevel(sd);
 
-    if (p.dead && (this.phase === 'run' || this.phase === 'arena')) {
-      this.wasArena = this.phase === 'arena'
-      this.phase = 'dying'; this.endT = 1.4; audio.stop()
+    if (p.dead && (this.phase === "run" || this.phase === "arena")) {
+      this.wasArena = this.phase === "arena";
+      this.phase = "dying";
+      this.endT = 1.4;
+      audio.stop();
     }
-    if (this.phase === 'dying' && (this.endT -= dt) <= 0) {
+    if (this.phase === "dying" && (this.endT -= dt) <= 0) {
       if (this.lives > 0) {
-        this.phase = 'retry'; audio.play(RETRY_MUSIC) // choix : rejouer ici
+        this.phase = "retry";
+        audio.play(RETRY_MUSIC); // choix : rejouer ici
       } else {
-        this.phase = 'done'; audio.play(GAMEOVER_MUSIC) // vraiment fini : on recommence depuis le début
-        this.o.onEnd({ type: 'lose', kobans: Math.floor(this.run / 2) })
+        this.phase = "done";
+        audio.play(GAMEOVER_MUSIC); // vraiment fini : on recommence depuis le début
+        this.o.onEnd({ type: "lose", kobans: Math.floor(this.run / 2) });
       }
     }
 
-    this.jutsuFx.update(sd)
-    this.fx.update(sd, this.t, { x: p.x, y: p.y, face: p.face, parry: p.parry })
-    this.input.endFrame()
-    this.render(dt)
+    this.jutsuFx.update(sd);
+    this.fx.update(sd, this.t, {
+      x: p.x,
+      y: p.y,
+      face: p.face,
+      parry: p.parry,
+    });
+    this.input.endFrame();
+    this.render(dt);
   }
 
   private tickLevel(dt: number) {

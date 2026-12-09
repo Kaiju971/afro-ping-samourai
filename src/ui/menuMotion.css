@@ -27,3 +27,6 @@ body.menu-ready .home-ui.dim .wallet, body.menu-ready .home-ui.dim .char-tab { a
 
 /* bouton JOUER un peu plus petit et plus bas à droite : il ne cache plus les pieds du personnage */
 body .play-btn { right: calc(var(--px) * 55); bottom: calc(var(--px) * 55); padding: calc(var(--px) * 10) calc(var(--px) * 50); font-size: calc(var(--px) * 52); }
+
+/* 6 boutons dans la barre de gauche (Aventure, Forge, Parchemin, Équipements, Dojo, Archives) */
+.side-btn { height: calc(var(--px) * 126); }

@@ -1,0 +1,460 @@
+@import url("https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap");
+/* DOJO et ARCHIVES : trois panneaux (cartes à gauche, affiche au centre, cartes à droite), comme les maquettes Figma */
+.hub {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  background: #0b0a14;
+  font-family: "Kaushan Script", "Brush Script MT", cursive;
+  color: #fff;
+  overflow: hidden;
+}
+.hub-side {
+  position: relative;
+  flex: 0 0 29%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 60%, #5a3416, #1c0f0a 75%);
+}
+.hub-archives .hub-side {
+  background: radial-gradient(ellipse at 50% 60%, #2a2f6e, #0d0f26 75%);
+}
+.hub-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hub-panel {
+  position: relative;
+  width: 82%;
+  padding: calc(var(--px) * 22);
+  border-radius: calc(var(--px) * 26);
+  background: rgba(20, 28, 60, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 26);
+}
+.hub-center {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.hub-center img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  display: block;
+}
+.hub-legend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: calc(var(--px) * 18) calc(var(--px) * 24);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--px) * 10) calc(var(--px) * 20);
+  font-size: calc(var(--px) * 32);
+  background: linear-gradient(0deg, #05060fee, transparent);
+  text-shadow: 0 2px 4px #000;
+}
+.hub-back {
+  position: absolute;
+  right: calc(var(--px) * 36);
+  top: calc(var(--px) * 22);
+  z-index: 5;
+  font-family: inherit;
+  font-size: calc(var(--px) * 30);
+  color: #ffb27a;
+  background: #0009;
+  padding: 0.2em 0.8em;
+  border-radius: 999px;
+  border: 1px solid #ffb27a66;
+}
+.hub-back b {
+  color: #ff6a3d;
+}
+.hub-back.inline {
+  position: static;
+  flex: none;
+}
+
+/* cartes du Dojo */
+.dj-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 8);
+  padding: calc(var(--px) * 22) calc(var(--px) * 18);
+  border: 0;
+  border-radius: calc(var(--px) * 22);
+  color: #fff;
+  font-family: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c) 92%, #fff 8%),
+    color-mix(in srgb, var(--c) 78%, #000 22%)
+  );
+  box-shadow: 0 6px 18px #0008;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+.dj-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.12);
+}
+.dj-name {
+  font-size: calc(var(--px) * 56);
+  line-height: 1.05;
+  text-shadow: 0 3px 0 #0006;
+}
+.dj-prog {
+  width: 80%;
+  height: calc(var(--px) * 12);
+  border-radius: 9px;
+  background: #0006;
+  overflow: hidden;
+}
+.dj-prog i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  border-radius: 9px;
+}
+.dj-sub {
+  font-size: calc(var(--px) * 30);
+  opacity: 0.95;
+}
+
+/* tuiles des Archives */
+.ar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--px) * 22);
+}
+.ar-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: calc(var(--px) * 16);
+  border: 3px solid #fff3;
+  overflow: hidden;
+  padding: 0;
+  color: #fff;
+  font-family: inherit;
+  background: linear-gradient(160deg, #3a4a9a, #1a1f48);
+  box-shadow: 0 6px 16px #0009;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.ar-tile:hover {
+  transform: translateY(-4px) scale(1.04);
+  border-color: #6ab8ff;
+}
+.ar-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ar-emoji {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--px) * 130);
+  opacity: 0.9;
+}
+.ar-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--px) * 14);
+  text-align: center;
+  font-size: calc(var(--px) * 34);
+  text-shadow:
+    0 0 6px #000,
+    0 2px 0 #000;
+  z-index: 2;
+}
+
+/* pages intérieures */
+.hub.sub {
+  flex-direction: column;
+  background: #0b0a14;
+}
+.sub-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(14px) brightness(0.35) saturate(0.9);
+  transform: scale(1.1);
+}
+.sub-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 30);
+  padding: calc(var(--px) * 26) calc(var(--px) * 60);
+}
+.sub-head > div:first-child {
+  flex: 1;
+}
+.sub-head h2 {
+  margin: 0;
+  font-size: calc(var(--px) * 92);
+  line-height: 1;
+  color: #ffd27a;
+  text-shadow: 0 4px 0 #0008;
+}
+.sub-head p {
+  margin: calc(var(--px) * 6) 0 0;
+  font-size: calc(var(--px) * 32);
+  opacity: 0.9;
+  font-family: system-ui, sans-serif;
+}
+.sub-sum {
+  font-size: calc(var(--px) * 44);
+  color: #7dffa6;
+}
+.sub-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: calc(var(--px) * 36);
+  padding: 0 calc(var(--px) * 60) calc(var(--px) * 50);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+.sk-list,
+.ar-entries {
+  flex: 1.15;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 10);
+  padding-right: calc(var(--px) * 10);
+}
+.ar-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--px) * 250), 1fr));
+  grid-auto-rows: calc(var(--px) * 250);
+  align-content: start;
+  gap: calc(var(--px) * 18);
+}
+.sk-list h4 {
+  margin: calc(var(--px) * 16) 0 0;
+  font-size: calc(var(--px) * 34);
+  color: #ffd27a;
+  font-family: "Kaushan Script", cursive;
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 18);
+  text-align: left;
+  padding: calc(var(--px) * 14) calc(var(--px) * 20);
+  border-radius: calc(var(--px) * 14);
+  border: 2px solid transparent;
+  background: #0008;
+  color: #fff;
+  font-size: calc(var(--px) * 30);
+}
+.sk-row:hover,
+.sk-row.on {
+  border-color: #ffd27a;
+  background: #1a1230cc;
+}
+.sk-row.soon {
+  opacity: 0.5;
+}
+.sk-row .dot {
+  flex: none;
+  width: calc(var(--px) * 40);
+  height: calc(var(--px) * 40);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--px) * 24);
+}
+.sk-row .nm {
+  flex: 1;
+}
+.sk-row .lb {
+  font-size: calc(var(--px) * 26);
+  font-weight: 700;
+}
+.sk-detail {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(var(--px) * 28);
+  border-radius: calc(var(--px) * 22);
+  background: #000a;
+  font-size: calc(var(--px) * 30);
+  line-height: 1.45;
+}
+.sk-detail h3 {
+  margin: 0 0 calc(var(--px) * 8);
+  font-size: calc(var(--px) * 48);
+  color: #ffd27a;
+  font-family: "Kaushan Script", cursive;
+}
+.sk-detail .state {
+  margin: 0 0 calc(var(--px) * 12);
+  font-weight: 800;
+}
+.sk-detail .muted {
+  opacity: 0.65;
+}
+.sk-detail .ok {
+  color: #7dffa6;
+  font-weight: 700;
+}
+.sk-detail .trial {
+  padding: calc(var(--px) * 12) calc(var(--px) * 16);
+  border-left: 4px solid #ffd27a;
+  background: #ffffff10;
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 8);
+  margin: calc(var(--px) * 14) 0;
+}
+.steps span {
+  padding: 0.15em 0.7em;
+  border-radius: 999px;
+  background: #ffffff18;
+  font-size: calc(var(--px) * 24);
+  opacity: 0.6;
+}
+.steps .done {
+  background: #19b83a;
+  opacity: 1;
+}
+.steps .now {
+  background: #f08a00;
+  opacity: 1;
+}
+.act {
+  margin-top: calc(var(--px) * 12);
+  padding: calc(var(--px) * 14) calc(var(--px) * 34);
+  border: 0;
+  border-radius: 999px;
+  font-size: calc(var(--px) * 32);
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(90deg, #e5201c, #ff7a3d);
+}
+.act.test {
+  background: linear-gradient(90deg, #19b83a, #6ad46a);
+}
+.ar-entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: calc(var(--px) * 16);
+  border: 2px solid #fff3;
+  background: #1a1f48;
+  color: #fff;
+  overflow: hidden;
+  padding: 0;
+  font-size: calc(var(--px) * 26);
+}
+.ar-entry img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ar-entry .nm {
+  position: relative;
+  width: 100%;
+  padding: calc(var(--px) * 8);
+  background: #000b;
+  text-align: center;
+}
+.ar-entry.on,
+.ar-entry:hover {
+  border-color: #6ab8ff;
+}
+.ar-entry.locked {
+  filter: grayscale(1) brightness(0.6);
+}
+.ar-q {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--px) * 90);
+}
+.ar-big {
+  width: 100%;
+  max-height: calc(var(--px) * 380);
+  object-fit: cover;
+  border-radius: calc(var(--px) * 12);
+  margin-bottom: calc(var(--px) * 12);
+ 
+}
+
+
+/* annonce d'une compétence découverte (menu) */
+.skill-toast {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--px) * 24);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: calc(var(--px) * 16) calc(var(--px) * 44);
+  border-radius: calc(var(--px) * 22);
+  border: 2px solid #ffd27a;
+  background: linear-gradient(180deg, #2a1608ee, #120a06ee);
+  color: #fff;
+  font-size: calc(var(--px) * 34);
+  cursor: pointer;
+  box-shadow: 0 8px 30px #000a;
+  animation: toastIn 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.skill-toast b {
+  color: #ffd27a;
+  font-size: calc(var(--px) * 40);
+}
+.skill-toast small {
+  opacity: 0.85;
+  font-size: calc(var(--px) * 26);
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -30px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

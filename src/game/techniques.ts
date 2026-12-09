@@ -49,7 +49,7 @@ export const SKILLS: Skill[] = [
   { id: "nunchaku", page: "taijutsu", name: "Nunchaku", icon: "⛓️", cost: 150,
     text: "Des moulinets rapides qui balaient large : touche les ennemis devant toi." },
   { id: "taijutsu3", page: "taijutsu", name: "Compétence à venir", icon: "❔", cost: 0, soon: true, text: "Une nouvelle compétence de combat arrive bientôt." },
-  { id: "corbeau", page: "genjutsu", name: "Voix du corbeau", icon: "🐦‍⬛", cost: 200,
+  { id: "corbeau", page: "genjutsu", name: "Voix du corbeau", icon: "🐦‍", cost: 200,
     text: "Des cris de corbeau envahissent l'esprit des ennemis : ils restent figés sur place, sans que tu aies besoin de lever le petit doigt.",
     warn: "Ne fonctionne pas sur les boss" },
   { id: "sommeil", page: "genjutsu", name: "Sommeil profond", icon: "😴", cost: 150,

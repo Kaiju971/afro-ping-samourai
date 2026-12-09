@@ -1,3 +1,4 @@
+import { markHeard } from './archives'
 import { MUSIC_URL } from './config'
 
 // Un seul lecteur de musique : change de piste proprement et signale les fichiers introuvables.
@@ -11,6 +12,7 @@ class AudioManager {
 
   play(file: string, onFail?: (file: string) => void) {
     if (file === this.current) return
+    markHeard(file) // la musique rejoint la section Musique des Archives
     this.stop()
     this.current = file
     const mine = this.token
